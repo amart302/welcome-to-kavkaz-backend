@@ -1,16 +1,27 @@
 import type { Prisma } from '@/generated/prisma/client';
 import { imageSelect } from '@/images/selects/image.select';
 
-export const tourDetailsSelect = {
+export const tourCardSelect = {
   id: true,
   title: true,
   slug: true,
   shortDescription: true,
-  description: true,
   price: true,
   durationDays: true,
   durationHours: true,
   location: true,
+  images: {
+    orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    select: {
+      ...imageSelect,
+      position: true,
+    },
+  },
+} satisfies Prisma.TourSelect;
+
+export const tourDetailsSelect = {
+  ...tourCardSelect,
+  description: true,
   meetingPoint: true,
   maxParticipants: true,
   included: true,
@@ -28,13 +39,6 @@ export const tourDetailsSelect = {
       title: true,
       description: true,
       overnight: true,
-    },
-  },
-  images: {
-    orderBy: [{ position: 'asc' }, { id: 'asc' }],
-    select: {
-      ...imageSelect,
-      position: true,
     },
   },
 } satisfies Prisma.TourSelect;

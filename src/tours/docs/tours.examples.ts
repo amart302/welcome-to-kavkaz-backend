@@ -1,13 +1,33 @@
-export const tourDetailsExample = {
+const tourCardExample = {
   id: '550e8400-e29b-41d4-a716-446655440000',
   title: 'В сердце горной Ингушетии',
   slug: 'v-serdtse-gornoy-ingushetii',
   shortDescription: 'Горные панорамы и древние башни за один день.',
-  description: 'Познакомимся с историей и природой горной Ингушетии.',
   price: 7000,
   durationDays: 1,
   durationHours: 9,
   location: 'Горная Ингушетия',
+  images: [
+    {
+      id: '848d5341-08b2-4d60-8877-efcb31d71ea9',
+      path: 'uploads/848d5341-08b2-4d60-8877-efcb31d71ea9.webp',
+      originalName: 'erzi.webp',
+      mimeType: 'image/webp',
+      sizeBytes: 46550,
+      createdAt: '2026-11-26T09:55:00.000Z',
+      position: 1,
+    },
+  ],
+};
+
+export const paginatedToursExample = {
+  items: [tourCardExample],
+  meta: { total: 1, page: 1, limit: 10, pages: 1 },
+};
+
+export const tourDetailsExample = {
+  ...tourCardExample,
+  description: 'Познакомимся с историей и природой горной Ингушетии.',
   meetingPoint: 'Главный вход железнодорожного вокзала Владикавказа',
   maxParticipants: 6,
   included: ['Транспорт', 'Сопровождение гида'],
@@ -24,17 +44,6 @@ export const tourDetailsExample = {
       title: 'Водопад и башни Эрзи',
       description: 'Посетим Ляжгинский водопад и башенный комплекс Эрзи.',
       overnight: null,
-    },
-  ],
-  images: [
-    {
-      id: '848d5341-08b2-4d60-8877-efcb31d71ea9',
-      path: 'uploads/848d5341-08b2-4d60-8877-efcb31d71ea9.webp',
-      originalName: 'erzi.webp',
-      mimeType: 'image/webp',
-      sizeBytes: 46550,
-      createdAt: '2026-11-26T09:55:00.000Z',
-      position: 1,
     },
   ],
 };

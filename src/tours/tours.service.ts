@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { PaginatedResult } from '@/common/types/pagination.types';
 import {
   ServiceDataResponse,
   ServiceMessageResponse,
@@ -14,15 +15,56 @@ import { Prisma } from '@/generated/prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { CreateTourDto } from './dto/create-tour.dto';
+import { FindAllToursDto } from './dto/find-all-tours.dto';
 import { UpdateTourDto } from './dto/update-tour.dto';
-import { tourDetailsSelect } from './selects/tour.selects';
-import { TourDetailsResponse } from './types/tour.types';
+import { tourCardSelect, tourDetailsSelect } from './selects/tour.selects';
+import { TourCardResponse, TourDetailsResponse } from './types/tour.types';
 
 @Injectable()
 export class ToursService {
   private readonly logger = new Logger(ToursService.name);
 
   constructor(private readonly prismaService: PrismaService) {}
+
+  private async getPaginatedTours(
+    query: FindAllToursDto,
+    scope: Prisma.TourWhereInput,
+  ): Promise<PaginatedResult<TourCardResponse>> {
+    const { page = 1, limit = 10, search } = query;
+
+    const skip = (page - 1) * limit;
+
+    const where = {
+      ...scope,
+
+      ...(search && {
+        title: {
+          contains: search,
+        },
+      }),
+    };
+
+    const [tours, total] = await this.prismaService.$transaction([
+      this.prismaService.tour.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: tourCardSelect,
+      }),
+      this.prismaService.tour.count({ where }),
+    ]);
+
+    return {
+      items: tours,
+      meta: {
+        total,
+        page,
+        limit,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
 
   private async getTourOrThrow(
     where: Prisma.TourWhereUniqueInput,
@@ -121,8 +163,38 @@ export class ToursService {
     };
   }
 
-  findAll() {
-    return `This action returns all tours`;
+  async findAll(
+    query: FindAllToursDto,
+  ): Promise<ServiceDataResponse<PaginatedResult<TourCardResponse>>> {
+    this.logger.log('Tour list retrieval started');
+
+    const data = await this.getPaginatedTours(query, { isActive: true });
+
+    this.logger.log(
+      `Tour list retrieval completed successfully (page=${data.meta.page}, limit=${data.meta.limit}, returned=${data.items.length}, total=${data.meta.total})`,
+    );
+
+    return {
+      message: 'Туры успешно получены',
+      data,
+    };
+  }
+
+  async findAllForAdmin(
+    query: FindAllToursDto,
+  ): Promise<ServiceDataResponse<PaginatedResult<TourCardResponse>>> {
+    this.logger.log('Admin tour list retrieval started');
+
+    const data = await this.getPaginatedTours(query, {});
+
+    this.logger.log(
+      `Admin tour list retrieval completed successfully (page=${data.meta.page}, limit=${data.meta.limit}, returned=${data.items.length}, total=${data.meta.total})`,
+    );
+
+    return {
+      message: 'Туры успешно получены',
+      data,
+    };
   }
 
   async findById(

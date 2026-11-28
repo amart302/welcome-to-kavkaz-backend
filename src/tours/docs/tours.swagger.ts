@@ -11,6 +11,7 @@ import {
 
 import {
   inactiveTourDetailsExample,
+  paginatedToursExample,
   tourDetailsExample,
 } from './tours.examples';
 
@@ -67,6 +68,46 @@ export function ApiCreateTour(): ReturnType<typeof applyDecorators> {
         },
       },
     }),
+  );
+}
+
+function apiFindTours(summary: string, visibility: string) {
+  return applyDecorators(
+    ApiOperation({
+      summary,
+      description: `${visibility} Поиск выполняется по названию тура. По умолчанию возвращается первая страница, по 10 туров на страницу. Сначала идут новые туры.`,
+    }),
+    ApiOkResponse({
+      description: 'Туры успешно получены',
+      schema: {
+        example: {
+          success: true,
+          message: 'Туры успешно получены',
+          data: paginatedToursExample,
+        },
+      },
+    }),
+    ApiBadRequestResponse({
+      description: 'Ошибка валидации параметров запроса',
+      schema: {
+        example: {
+          success: false,
+          statusCode: 400,
+          message: ['Номер страницы должен быть не меньше 1'],
+        },
+      },
+    }),
+  );
+}
+
+export function ApiFindAllTours(): ReturnType<typeof applyDecorators> {
+  return apiFindTours('Получение списка туров', 'Возвращает активные туры.');
+}
+
+export function ApiFindAllToursForAdmin(): ReturnType<typeof applyDecorators> {
+  return apiFindTours(
+    'Получение списка туров администратором',
+    'Возвращает активные и неактивные туры.',
   );
 }
 
